@@ -1,0 +1,13 @@
+/* Plain CSS on purpose: this is the only custom styling in the Filament panel. */
+.audio-upload { display: grid; gap: .5rem; font-size: .875rem; }
+.audio-upload-drop { display: grid; gap: .25rem; justify-items: center; width: 100%; padding: 1.25rem; border: 1px dashed color-mix(in srgb, currentColor 35%, transparent); border-radius: .5rem; cursor: pointer; }
+.audio-upload-drop span { opacity: .7; }
+.audio-upload-drop:hover, .audio-upload-drop[data-dragging="true"] { background: color-mix(in srgb, currentColor 6%, transparent); }
+.audio-upload-drop:focus-visible { outline: 2px solid var(--primary-500); outline-offset: 2px; }
+.audio-upload-row { display: grid; gap: .5rem; padding: .75rem; border: 1px solid color-mix(in srgb, currentColor 15%, transparent); border-radius: .5rem; }
+.audio-upload-line { display: flex; gap: .75rem; align-items: center; }
+.audio-upload-line button { text-decoration: underline; cursor: pointer; }
+.audio-upload-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.audio-upload progress { width: 100%; height: .5rem; accent-color: var(--primary-500); }
+.audio-upload audio { width: 100%; height: 2.5rem; }
+.audio-upload-error { color: var(--danger-600); }

@@ -1,0 +1,111 @@
+@import '@fontsource/mountains-of-christmas/700.css';
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/nunito';
+
+/* Colours and font come from the calendar settings: --background, --door, --accent, --text, --font */
+*, ::before, ::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+    margin: 0; min-height: 100dvh; position: relative; isolation: isolate; overflow-x: clip;
+    background: var(--background); color: var(--text);
+    font: 1.0625rem/1.55 'Nunito Variable', system-ui, sans-serif;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    -webkit-tap-highlight-color: transparent;
+}
+h1, h2, .door-number, .sheet-day { font-family: var(--font); }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+main { width: min(100%, 68rem); margin-inline: auto; padding: 2.5rem 1rem 5rem; }
+
+.backdrop { position: fixed; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+/* Keeps the title readable on any photo. */
+body:has(.backdrop)::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--background), transparent 70%); opacity: .8; }
+
+.intro { max-width: 38rem; margin: 0 auto 2rem; text-align: center; }
+.intro h1 { margin: 0; font-size: clamp(2.25rem, 9vw, 4.5rem); line-height: 1.02; text-wrap: balance; overflow-wrap: break-word; hyphens: auto; }
+.intro p { margin: 1rem 0 0; text-wrap: pretty; }
+
+/* Doors */
+.doors { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+@media (min-width: 40rem) { .doors { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; } }
+@media (min-width: 64rem) { .doors { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+.door { --r: .5rem; position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; padding: 0; border: 0; border-radius: var(--r); background: none; perspective: 700px; }
+.door-inside, .door-leaf { position: absolute; inset: 0; border-radius: var(--r); }
+.door-inside { background: radial-gradient(circle at 50% 60%, var(--accent), color-mix(in srgb, var(--accent) 35%, #000)); }
+/* Hidden behind a closed door, otherwise it shines through glass and at rounded corners. */
+.door-inside { opacity: 0; transition: opacity .2s; }
+.door:is([data-opened], [data-opening]) .door-inside, .door[data-url]:hover .door-inside { opacity: 1; }
+.door-leaf { display: grid; place-items: center; background: var(--door); transform-origin: left; transition: transform .55s cubic-bezier(.3, .7, .3, 1); backface-visibility: visible; }
+.door-number { font-size: clamp(1.75rem, 9vw, 3rem); line-height: 1; font-weight: 700; }
+.door[data-url]:hover .door-leaf { transform: rotateY(-14deg); }
+.door[data-opened] .door-leaf { transform: rotateY(-38deg); }
+.door[data-opening] .door-leaf { transform: rotateY(-105deg); }
+.door[data-locked] .door-number { opacity: .75; }
+.door[data-shake] { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+[data-door-style='framed'] .door-leaf { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 7px var(--door), inset 0 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent); }
+[data-door-style='glass'] .door-leaf { background: color-mix(in srgb, var(--door) 62%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 35%, transparent); backdrop-filter: blur(6px); }
+
+
+/* Theme: classic. The doors sit in a wooden cabinet. */
+[data-theme='classic'] .cabinet { padding: .75rem; border: 2px solid var(--accent); border-radius: 1rem; background: color-mix(in srgb, var(--background) 78%, #000); }
+[data-theme='classic'] .door { --r: 45% 45% .4rem .4rem / 30% 30% .4rem .4rem; }
+[data-theme='classic'] .door-leaf::after { content: ''; position: absolute; right: 12%; top: 54%; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+[data-theme='classic'] .door-number { color: var(--accent); }
+
+/* Theme: winter night */
+[data-theme='winter-night'] { background: linear-gradient(var(--background), color-mix(in srgb, var(--background) 60%, var(--door))) fixed; }
+[data-theme='winter-night'] main { padding-bottom: 11rem; }
+[data-theme='winter-night'] .door { --r: 1.1rem; }
+[data-theme='winter-night'] .door[data-url]:not([data-opened]) .door-leaf { box-shadow: inset 0 0 0 2px var(--accent); }
+.hills { position: absolute; left: 0; bottom: 0; z-index: -1; width: 100%; height: 11rem; fill: var(--text); }
+.snow { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.snow i { position: absolute; top: -10px; width: var(--size); height: var(--size); border-radius: 50%; background: var(--text); opacity: .75; animation: fall var(--time) linear var(--delay) infinite; }
+@keyframes fall { to { transform: translate(var(--drift), 105vh); } }
+
+/* Theme: minimal */
+[data-theme='minimal'] .door { --r: .25rem; aspect-ratio: 1; }
+[data-theme='minimal'] .door-leaf { place-items: end start; padding: 10%; }
+[data-theme='minimal'] .door-number { font-weight: 800; font-size: clamp(2rem, 11vw, 3.75rem); letter-spacing: -.04em; }
+[data-theme='minimal'] .door[data-url] .door-number { color: var(--accent); }
+[data-theme='minimal'] .door[data-locked] .door-number { opacity: .55; }
+[data-theme='minimal'] .intro { margin-inline: 0; text-align: left; }
+[data-theme='minimal'] .doors { gap: .5rem; }
+@media (min-width: 64rem) {
+    [data-theme='minimal'] .split { width: min(100%, 80rem); display: grid; grid-template-columns: 22rem 1fr; gap: 4rem; padding-top: 5rem; }
+    [data-theme='minimal'] .intro h1 { font-size: 3.25rem; }
+    [data-theme='minimal'] .intro { position: sticky; top: 5rem; align-self: start; }
+}
+
+/* Door content */
+.sheet { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--door); color: var(--text); overscroll-behavior: contain; }
+.sheet::backdrop { background: rgb(0 0 0 / .6); }
+.sheet[open] { animation: rise .3s cubic-bezier(.2, .8, .2, 1); }
+@keyframes rise { from { transform: translateY(2.5rem); opacity: 0; } }
+@media (min-width: 40rem) { .sheet { width: min(40rem, 90vw); height: fit-content; max-height: 88dvh; margin: auto; border-radius: 1.25rem; } }
+.sheet form { position: sticky; top: 0; z-index: 1; height: 0; text-align: right; }
+.sheet-close { width: 3rem; height: 3rem; margin: calc(env(safe-area-inset-top) + .75rem) .75rem 0 0; padding: .75rem; border: 0; border-radius: 50%; background: var(--accent); }
+.sheet-close svg { display: block; fill: none; stroke: var(--door); stroke-width: 2.5; stroke-linecap: round; }
+.sheet-content { padding: calc(env(safe-area-inset-top) + 1.25rem) 1.25rem calc(env(safe-area-inset-bottom) + 2rem); }
+@media (min-width: 40rem) { .sheet-content { padding: 1.75rem 2rem 2.25rem; } }
+.sheet-day { margin: 0 4rem 1rem 0; font-size: 3.5rem; font-weight: 700; line-height: 1; color: var(--accent); }
+.sheet h2 { margin: 0 0 1rem; font-size: 1.75rem; line-height: 1.15; text-wrap: balance; }
+.sheet img { display: block; width: 100%; max-height: 60dvh; object-fit: contain; margin-bottom: 1.25rem; border-radius: .75rem; }
+.sheet audio { display: block; width: 100%; margin-bottom: 1.25rem; }
+.sheet-text { max-width: 65ch; }
+.sheet-text a { color: inherit; }
+.sheet-text blockquote { margin: 1rem 0; padding-left: 1rem; border-left: 3px solid var(--accent); }
+
+.toast { position: fixed; z-index: 10; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 1.25rem); width: max-content; max-width: calc(100vw - 2rem); margin: 0; padding: .75rem 1.25rem; border-radius: 2rem; background: var(--text); color: var(--background); font-weight: 600; text-align: center; transform: translate(-50%, 1rem); opacity: 0; visibility: hidden; transition: .2s; }
+.toast[data-visible] { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
+
+.preview-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: center; padding: .5rem 1rem; background: #111; color: #fff; font-size: .9375rem; }
+.preview-bar input, .preview-bar button { min-height: 2.5rem; padding: 0 .75rem; border: 1px solid #777; border-radius: .4rem; background: #222; color: #fff; font: inherit; color-scheme: dark; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation: none !important; transition: none !important; }
+    .snow { display: none; }
+}
