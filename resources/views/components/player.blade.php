@@ -21,7 +21,7 @@
                 <x-player-icon name="play" x-show="!$store.player.playing" />
             </button>
         </div>
-        <p x-show="$store.player.failed" role="alert" class="px-4 pb-3 text-center text-sm">{{ __('app.player.error') }}</p>
+        <p x-show="$store.player.failed" role="alert" class="px-4 pb-3 text-center text-sm" x-text="$store.player.unsupported ? @js(__('app.player.unsupported')) : @js(__('app.player.error'))"></p>
     </div>
 
     {{-- Full screen --}}
@@ -68,7 +68,7 @@
                 <button type="button" class="icon-btn hover:bg-white/10 disabled:opacity-40" x-on:click="$store.player.next()" x-bind:disabled="!$store.player.hasNext" aria-label="{{ __('app.player.next') }}"><x-player-icon name="next" /></button>
             </div>
 
-            <p x-show="$store.player.failed" role="alert" class="mt-4 rounded-xl bg-white/10 p-3 text-center text-sm">{{ __('app.player.error') }}</p>
+            <p x-show="$store.player.failed" role="alert" class="mt-4 rounded-xl bg-white/10 p-3 text-center text-sm" x-text="$store.player.unsupported ? @js(__('app.player.unsupported')) : @js(__('app.player.error'))"></p>
 
             <h2 class="mt-8 font-semibold">{{ __('app.player.speed') }}</h2>
             <div class="-mx-5 mt-2 flex gap-2 overflow-x-auto px-5 py-1">

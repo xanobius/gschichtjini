@@ -7,6 +7,9 @@
 @endif
 @if ($audio)
     <audio controls preload="metadata" src="{{ $audio }}"></audio>
+    @if ($door->audio_mime === 'audio/ogg')
+        <p class="sheet-unsupported" hidden>{{ __('app.player.unsupported') }}</p>
+    @endif
 @endif
 @if ($door->text)
     <div class="sheet-text">{!! Str::sanitizeHtml($door->text) !!}</div>

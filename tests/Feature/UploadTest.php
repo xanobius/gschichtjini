@@ -63,6 +63,27 @@ class UploadTest extends TestCase
         $this->assertSame(2, $chapter->duration_seconds);
     }
 
+    public function test_ogg_vorbis_is_supported(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+
+        foreach (['a.ogg', 'b.OGA'] as $name) {
+            $path = $this->sendChunk((string) Str::uuid(), 0, [implode('', $this->parts('tone.ogg'))], $name)->assertOk()->json('file.path');
+            $chapter = Chapter::factory()->create(['audio_path' => $path]);
+            $this->assertSame(['audio/ogg', 3], [$chapter->audio_mime, $chapter->duration_seconds]);
+            $this->get("https://advent.test/chapters/{$chapter->id}/audio", ['Range' => 'bytes=0-1'])
+                ->assertStatus(206)->assertHeader('Content-Type', 'audio/ogg');
+        }
+    }
+
+    public function test_other_codecs_in_ogg_and_mismatched_extensions_are_rejected(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $this->sendChunk((string) Str::uuid(), 0, [implode('', $this->parts('tone-opus.ogg'))], 'a.ogg')->assertUnprocessable();
+        $this->sendChunk((string) Str::uuid(), 0, [implode('', $this->parts('tone.mp3'))], 'a.ogg')->assertUnprocessable();
+        $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
     public function test_non_audio_is_rejected_and_removed(): void
     {
         $this->actingAs(User::factory()->admin()->create());

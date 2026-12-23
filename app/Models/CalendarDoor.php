@@ -6,6 +6,7 @@ use App\Models\Concerns\HasAudio;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -23,6 +24,21 @@ class CalendarDoor extends Model
     public function calendar(): BelongsTo
     {
         return $this->belongsTo(Calendar::class);
+    }
+
+    /** An emptied rich text editor still sends markup such as <p></p>. */
+    protected function text(): Attribute
+    {
+        return Attribute::set(fn (?string $value): ?string => blank(strip_tags((string) $value)) ? null : $value);
+    }
+
+    /**
+     * The chapter this door's audio was taken from, if any. Doors share the file rather than
+     * link to the chapter, so changing or deleting a book never empties a door.
+     */
+    public function sourceChapter(): ?Chapter
+    {
+        return $this->audio_path ? Chapter::firstWhere('audio_path', $this->audio_path) : null;
     }
 
     public function opensAt(): CarbonImmutable

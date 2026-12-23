@@ -32,6 +32,9 @@ async function openDoor(door) {
         ]);
         if (!response.ok) throw new Error(String(response.status));
         content.innerHTML = await response.text();
+        // Older iPhones and Macs cannot play Ogg Vorbis: say so instead of showing a dead player.
+        const unsupported = content.querySelector('.sheet-unsupported');
+        if (unsupported && !content.querySelector('audio').canPlayType('audio/ogg; codecs="vorbis"')) unsupported.hidden = false;
         sheet.showModal();
         sheet.scrollTop = 0;
 

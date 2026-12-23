@@ -28,6 +28,11 @@ return [
     'preview' => 'Vorschau', 'open_public' => 'Öffnen', 'duplicate' => 'Duplizieren', 'duplicated' => 'Kalender dupliziert',
     'filled_doors' => 'Gefüllte Türchen',
 
+    'from_book' => 'Audio aus einem Hörbuch übernehmen (optional)',
+    'fill_from_book' => 'Mit Hörbuch füllen',
+    'fill_from_book_help' => 'Die ersten 24 Kapitel kommen der Reihe nach hinter die Türchen 1 bis 24, mit Titel und Audio.',
+    'doors_filled' => ':count von :total Türchen gefüllt',
+
     'day' => 'Tag', 'text' => 'Text', 'image' => 'Bild', 'opens_at' => 'Öffnet am', 'content' => 'Inhalt',
 
     'author' => 'Autor:in', 'narrator' => 'Sprecher:in', 'description' => 'Beschreibung', 'cover' => 'Cover', 'slug' => 'URL-Name',
@@ -47,11 +52,11 @@ return [
 
     'upload' => [
         'choose' => 'Audiodatei wählen', 'choose_many' => 'Audiodateien wählen',
-        'formats' => 'MP3, M4A, M4B oder AAC',
+        'formats' => 'MP3, M4A, M4B, AAC oder Ogg Vorbis',
         'uploading' => 'Wird hochgeladen …', 'remove' => 'Entfernen', 'retry' => 'Erneut versuchen',
         'failed' => 'Upload fehlgeschlagen.',
         'too_large' => 'Die Datei ist zu gross (maximal :mb MB).',
-        'invalid_type' => 'Diese Datei ist kein unterstütztes Audio (MP3, M4A, M4B oder AAC).',
+        'invalid_type' => 'Diese Datei ist kein unterstütztes Audio (MP3, M4A, M4B, AAC oder Ogg Vorbis).',
         'missing_file' => 'Die Audiodatei wurde nicht gefunden. Bitte lade sie erneut hoch.',
     ],
 ];

@@ -107,6 +107,35 @@ class Calendar extends Model
             : $doors->values();
     }
 
+    public function isEmpty(): bool
+    {
+        return $this->doors()->get()->every(fn (CalendarDoor $door): bool => ! $door->hasContent());
+    }
+
+    /**
+     * Puts the first 24 chapters behind doors 1 to 24. Only for empty calendars, nothing is overwritten.
+     *
+     * @return int number of filled doors
+     */
+    public function fillFromAudiobook(Audiobook $audiobook): int
+    {
+        return DB::transaction(function () use ($audiobook): int {
+            if (! $this->isEmpty()) {
+                return 0;
+            }
+
+            $doors = $this->doors()->get();
+            $chapters = $audiobook->chapters()->whereNotNull('audio_path')->limit(self::DAYS)->get();
+
+            $chapters->each(fn (Chapter $chapter, int $i) => $doors[$i]->update([
+                'title' => $chapter->title,
+                'audio_path' => $chapter->audio_path,
+            ]));
+
+            return $chapters->count();
+        });
+    }
+
     /** Copies design and door contents into another year or subdomain, unpublished. Files are shared. */
     public function duplicate(string $subdomain, int $year): self
     {

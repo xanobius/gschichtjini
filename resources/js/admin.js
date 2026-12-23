@@ -17,10 +17,10 @@ document.addEventListener('alpine:init', () => {
 
         get files() {
             if (this.config.multiple) return this.state ?? [];
-            return this.state ? [{ path: this.state, name: this.name ?? '' }] : [];
+            return this.state ? [{ path: this.state, name: this.uploaded?.path === this.state ? this.uploaded.name : '' }] : [];
         },
 
-        name: null,
+        uploaded: null,
 
         add(fileList) {
             const files = [...fileList].slice(0, this.config.multiple ? undefined : 1);
@@ -128,7 +128,7 @@ document.addEventListener('alpine:init', () => {
             if (this.config.multiple) {
                 this.state = [...(this.state ?? []), { path: file.path, name: file.name }];
             } else {
-                this.name = upload.name;
+                this.uploaded = { path: file.path, name: upload.name };
                 this.state = file.path;
             }
         },

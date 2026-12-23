@@ -51,6 +51,7 @@ class LibraryController extends Controller
                     'id' => $chapter->id,
                     'title' => $chapter->title,
                     'duration' => $chapter->duration_seconds,
+                    'mime' => $chapter->audio_mime,
                     'src' => route('chapters.audio', $chapter),
                 ])->all(),
             ],

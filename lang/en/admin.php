@@ -28,6 +28,11 @@ return [
     'preview' => 'Preview', 'open_public' => 'Open', 'duplicate' => 'Duplicate', 'duplicated' => 'Calendar duplicated',
     'filled_doors' => 'Filled doors',
 
+    'from_book' => 'Take audio from an audiobook (optional)',
+    'fill_from_book' => 'Fill from audiobook',
+    'fill_from_book_help' => 'The first 24 chapters go behind doors 1 to 24 in order, with title and audio.',
+    'doors_filled' => ':count of :total doors filled',
+
     'day' => 'Day', 'text' => 'Text', 'image' => 'Image', 'opens_at' => 'Opens on', 'content' => 'Content',
 
     'author' => 'Author', 'narrator' => 'Narrator', 'description' => 'Description', 'cover' => 'Cover', 'slug' => 'URL name',
@@ -47,11 +52,11 @@ return [
 
     'upload' => [
         'choose' => 'Choose audio file', 'choose_many' => 'Choose audio files',
-        'formats' => 'MP3, M4A, M4B or AAC',
+        'formats' => 'MP3, M4A, M4B, AAC or Ogg Vorbis',
         'uploading' => 'Uploading …', 'remove' => 'Remove', 'retry' => 'Try again',
         'failed' => 'Upload failed.',
         'too_large' => 'The file is too large (maximum :mb MB).',
-        'invalid_type' => 'This file is not supported audio (MP3, M4A, M4B or AAC).',
+        'invalid_type' => 'This file is not supported audio (MP3, M4A, M4B, AAC or Ogg Vorbis).',
         'missing_file' => 'The audio file was not found. Please upload it again.',
     ],
 ];

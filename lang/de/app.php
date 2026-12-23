@@ -55,6 +55,7 @@ return [
         'open' => 'Player öffnen',
         'close' => 'Player schliessen',
         'chapters' => 'Kapitel',
+        'unsupported' => 'Dieses Gerät kann das Audioformat (Ogg Vorbis) nicht abspielen. Aktualisiere dein Gerät oder nutze einen anderen Browser.',
         'error' => 'Die Wiedergabe hat nicht geklappt. Prüfe deine Verbindung und versuche es nochmals.',
     ],
 

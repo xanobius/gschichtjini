@@ -15,6 +15,9 @@ export function formatTime(seconds) {
     return h ? `${h}:${pad(m)}:${pad(s % 60)}` : `${m}:${pad(s % 60)}`;
 }
 
+/** Older iPhones and Macs cannot play Ogg Vorbis. Everything else we accept plays everywhere. */
+const canPlay = (mime) => mime !== 'audio/ogg' || audio.canPlayType('audio/ogg; codecs="vorbis"') !== '';
+
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 
 async function fetchPosition(book) {
@@ -52,6 +55,9 @@ export function createPlayer() {
 
         get chapter() {
             return this.book?.chapters[this.index] ?? null;
+        },
+        get unsupported() {
+            return !!this.chapter && !canPlay(this.chapter.mime);
         },
         get percent() {
             return this.duration ? Math.min(100, (this.time / this.duration) * 100) : 0;

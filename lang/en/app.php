@@ -55,6 +55,7 @@ return [
         'open' => 'Open player',
         'close' => 'Close player',
         'chapters' => 'Chapters',
+        'unsupported' => 'This device cannot play this audio format (Ogg Vorbis). Update your device or use another browser.',
         'error' => 'Playback failed. Check your connection and try again.',
     ],
 

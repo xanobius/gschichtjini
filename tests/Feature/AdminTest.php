@@ -12,6 +12,7 @@ use App\Filament\Resources\Calendars\Pages\ListCalendars;
 use App\Filament\Resources\Calendars\RelationManagers\DoorsRelationManager;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
+use App\Jobs\PruneOrphanedFiles;
 use App\Models\Audiobook;
 use App\Models\Calendar;
 use App\Models\User;
@@ -19,6 +20,8 @@ use App\Notifications\InvitationNotification;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -114,6 +117,101 @@ class AdminTest extends TestCase
         $this->assertSame([$path, 'audio/mpeg', 3], [$door->fresh()->audio_path, $door->fresh()->audio_mime, $door->fresh()->duration_seconds]);
 
         $manager()->callAction(TestAction::make('edit')->table($door), ['audio_path' => '../.env'])->assertHasFormErrors(['audio_path']);
+    }
+
+    private function bookWithChapters(int $count): Audiobook
+    {
+        $book = Audiobook::factory()->create();
+
+        foreach (range(1, $count) as $i) {
+            $book->chapters()->create(['title' => "Kapitel {$i}", 'sort' => $i, 'audio_path' => $this->storeAudio()]);
+        }
+
+        return $book;
+    }
+
+    private function doorsOf(Calendar $calendar): Testable
+    {
+        return Livewire::test(DoorsRelationManager::class, ['ownerRecord' => $calendar, 'pageClass' => EditCalendar::class]);
+    }
+
+    public function test_door_can_use_a_chapter_and_survives_deleting_the_book(): void
+    {
+        $calendar = Calendar::factory()->create();
+        [$door, $second] = $calendar->doors()->limit(2)->get();
+        $book = $this->bookWithChapters(2);
+        [$one, $two] = $book->chapters;
+
+        $this->doorsOf($calendar)
+            ->mountAction(TestAction::make('edit')->table($door))
+            ->set('mountedActions.0.data.source_book', $book->id)
+            ->set('mountedActions.0.data.source_chapter', $one->id)
+            ->assertSet('mountedActions.0.data.title', 'Kapitel 1')
+            ->set('mountedActions.0.data.source_chapter', $two->id)
+            ->callMountedAction()->assertHasNoFormErrors();
+
+        $door->refresh();
+        $this->assertSame(['Kapitel 2', $two->audio_path, 3], [$door->title, $door->audio_path, $door->duration_seconds]);
+
+        // Reopening shows the chapter, and the next door suggests the same book.
+        $this->doorsOf($calendar)->mountAction(TestAction::make('edit')->table($door))
+            ->assertSet('mountedActions.0.data.source_chapter', $two->id)
+            ->set('mountedActions.0.data.audio_path', null)
+            ->assertSet('mountedActions.0.data.source_chapter', null);
+        $this->doorsOf($calendar)->mountAction(TestAction::make('edit')->table($second))
+            ->assertSet('mountedActions.0.data.source_book', $book->id);
+
+        $book->delete();
+        touch(Storage::disk('local')->path($door->audio_path), now()->subDays(2)->getTimestamp());
+        (new PruneOrphanedFiles)->handle();
+        Storage::disk('local')->assertExists($door->audio_path);
+    }
+
+    public function test_choosing_a_chapter_keeps_a_custom_title(): void
+    {
+        $calendar = Calendar::factory()->create();
+        $door = $calendar->doors()->first();
+        $door->update(['title' => 'Mein Titel']);
+        $book = $this->bookWithChapters(1);
+
+        $this->doorsOf($calendar)
+            ->mountAction(TestAction::make('edit')->table($door))
+            ->set('mountedActions.0.data.source_book', $book->id)
+            ->set('mountedActions.0.data.source_chapter', $book->chapters->first()->id)
+            ->callMountedAction()->assertHasNoFormErrors();
+
+        $this->assertSame('Mein Titel', $door->fresh()->title);
+        $this->assertNotNull($door->fresh()->audio_path);
+    }
+
+    public function test_fill_empty_calendar_from_book(): void
+    {
+        $calendar = Calendar::factory()->create();
+        // An emptied text editor does not count as content.
+        $calendar->doors()->first()->update(['text' => '<p></p>']);
+        $book = $this->bookWithChapters(26);
+        $fill = TestAction::make('fillFromBook')->table();
+
+        $this->doorsOf($calendar)->assertActionVisible($fill)
+            ->callAction($fill, ['audiobook_id' => $book->id])->assertHasNoFormErrors()
+            ->assertNotified('24 von 24 Türchen gefüllt')
+            ->assertActionHidden($fill);
+
+        $this->assertSame(
+            $book->chapters()->limit(24)->get(['title', 'audio_path'])->toArray(),
+            $calendar->doors()->get(['title', 'audio_path'])->toArray(),
+        );
+    }
+
+    public function test_fill_with_a_short_book_and_never_overwrites(): void
+    {
+        $calendar = Calendar::factory()->create();
+        $this->assertSame(3, $calendar->fillFromAudiobook($this->bookWithChapters(3)));
+        $this->assertSame(3, $calendar->doors()->whereNotNull('audio_path')->count());
+
+        $before = $calendar->doors()->pluck('audio_path');
+        $this->assertSame(0, $calendar->fillFromAudiobook($this->bookWithChapters(5)));
+        $this->assertEquals($before, $calendar->doors()->pluck('audio_path'));
     }
 
     public function test_create_audiobook_with_access(): void
