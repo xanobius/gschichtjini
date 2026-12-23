@@ -13,12 +13,12 @@
                 <span class="sr-only">{{ __('app.player.open') }}</span>
             </button>
             <button type="button" class="icon-btn relative hover:bg-white/10" x-on:click="$store.player.skip(-15)" aria-label="{{ __('app.player.back15') }}">
-                <x-player-icon name="back" class="size-8" /><span class="absolute mt-1 text-[10px] font-bold" aria-hidden="true">15</span>
+                <x-ui-icon name="back" class="size-8" /><span class="absolute mt-1 text-[10px] font-bold" aria-hidden="true">15</span>
             </button>
             <button type="button" class="icon-btn bg-marigold text-night" x-on:click="$store.player.toggle()"
                     x-bind:aria-label="$store.player.playing ? @js(__('app.player.pause')) : @js(__('app.player.play'))">
-                <x-player-icon name="pause" x-show="$store.player.playing" />
-                <x-player-icon name="play" x-show="!$store.player.playing" />
+                <x-ui-icon name="pause" x-show="$store.player.playing" />
+                <x-ui-icon name="play" x-show="!$store.player.playing" />
             </button>
         </div>
         <p x-show="$store.player.failed" role="alert" class="px-4 pb-3 text-center text-sm" x-text="$store.player.unsupported ? @js(__('app.player.unsupported')) : @js(__('app.player.error'))"></p>
@@ -32,7 +32,7 @@
          class="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-night pt-[env(safe-area-inset-top)] pb-[calc(env(safe-area-inset-bottom)+1.5rem)] text-white">
         <div class="mx-auto flex max-w-md flex-col px-5">
             <button type="button" class="icon-btn my-1 -ml-3 hover:bg-white/10" x-on:click="$store.player.open = false" aria-label="{{ __('app.player.close') }}">
-                <x-player-icon name="down" class="size-7" />
+                <x-ui-icon name="down" class="size-7" />
             </button>
 
             <img x-show="$store.player.book?.cover" x-bind:src="$store.player.book?.cover ?? ''" alt="" class="mx-auto aspect-square w-[min(70vw,42dvh)] rounded-3xl object-cover">
@@ -52,20 +52,20 @@
             </div>
 
             <div class="mt-4 flex items-center justify-between">
-                <button type="button" class="icon-btn hover:bg-white/10" x-on:click="$store.player.previous()" aria-label="{{ __('app.player.previous') }}"><x-player-icon name="previous" /></button>
+                <button type="button" class="icon-btn hover:bg-white/10" x-on:click="$store.player.previous()" aria-label="{{ __('app.player.previous') }}"><x-ui-icon name="previous" /></button>
                 <button type="button" class="icon-btn relative hover:bg-white/10" x-on:click="$store.player.skip(-15)" aria-label="{{ __('app.player.back15') }}">
-                    <x-player-icon name="back" class="size-10" /><span class="absolute mt-1 text-xs font-bold" aria-hidden="true">15</span>
+                    <x-ui-icon name="back" class="size-10" /><span class="absolute mt-1 text-xs font-bold" aria-hidden="true">15</span>
                 </button>
                 <button type="button" class="grid size-20 place-items-center rounded-full bg-marigold text-night" x-on:click="$store.player.toggle()"
                         x-bind:class="$store.player.waiting && 'animate-pulse'"
                         x-bind:aria-label="$store.player.playing ? @js(__('app.player.pause')) : @js(__('app.player.play'))">
-                    <x-player-icon name="pause" x-show="$store.player.playing" class="size-9" />
-                    <x-player-icon name="play" x-show="!$store.player.playing" class="size-9" />
+                    <x-ui-icon name="pause" x-show="$store.player.playing" class="size-9" />
+                    <x-ui-icon name="play" x-show="!$store.player.playing" class="size-9" />
                 </button>
                 <button type="button" class="icon-btn relative hover:bg-white/10" x-on:click="$store.player.skip(30)" aria-label="{{ __('app.player.forward30') }}">
-                    <x-player-icon name="forward" class="size-10" /><span class="absolute mt-1 text-xs font-bold" aria-hidden="true">30</span>
+                    <x-ui-icon name="forward" class="size-10" /><span class="absolute mt-1 text-xs font-bold" aria-hidden="true">30</span>
                 </button>
-                <button type="button" class="icon-btn hover:bg-white/10 disabled:opacity-40" x-on:click="$store.player.next()" x-bind:disabled="!$store.player.hasNext" aria-label="{{ __('app.player.next') }}"><x-player-icon name="next" /></button>
+                <button type="button" class="icon-btn hover:bg-white/10 disabled:opacity-40" x-on:click="$store.player.next()" x-bind:disabled="!$store.player.hasNext" aria-label="{{ __('app.player.next') }}"><x-ui-icon name="next" /></button>
             </div>
 
             <p x-show="$store.player.failed" role="alert" class="mt-4 rounded-xl bg-white/10 p-3 text-center text-sm" x-text="$store.player.unsupported ? @js(__('app.player.unsupported')) : @js(__('app.player.error'))"></p>

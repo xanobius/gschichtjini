@@ -19,8 +19,8 @@
                 <p class="mt-8 rounded-2xl bg-white p-6">{{ __('app.no_chapters') }}</p>
             @else
                 <button type="button" class="btn mt-6 w-full sm:w-auto" x-on:click="toggle()">
-                    <x-player-icon name="pause" x-show="isPlaying" x-cloak />
-                    <x-player-icon name="play" x-show="!isPlaying" />
+                    <x-ui-icon name="pause" x-show="isPlaying" x-cloak />
+                    <x-ui-icon name="play" x-show="!isPlaying" />
                     <span x-text="@js(['play' => __('app.player.play'), 'resume' => __('app.player.resume'), 'restart' => __('app.player.restart'), 'pause' => __('app.player.pause')])[state]">{{ __('app.player.play') }}</span>
                 </button>
             @endif
@@ -42,7 +42,7 @@
                                     class="flex min-h-14 w-full items-center gap-4 px-4 py-3 text-left -outline-offset-2 hover:bg-mist aria-[current]:font-semibold aria-[current]:text-iris">
                                 <span class="w-6 shrink-0 text-center tabular-nums">
                                     <span x-show="!isActive({{ $loop->index }})">{{ $loop->iteration }}</span>
-                                    <x-player-icon name="playing" x-show="isActive({{ $loop->index }})" x-cloak class="mx-auto" />
+                                    <x-ui-icon name="playing" x-show="isActive({{ $loop->index }})" x-cloak class="mx-auto" />
                                 </span>
                                 <span class="min-w-0 flex-1">{{ $chapter->title }}</span>
                                 @if ($chapter->duration_seconds)

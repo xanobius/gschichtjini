@@ -1,3 +1,4 @@
+import './passkeys';
 import { createPlayer, registerBookPage } from './player';
 
 // Livewire ships Alpine and starts it on DOMContentLoaded, after this module has run.

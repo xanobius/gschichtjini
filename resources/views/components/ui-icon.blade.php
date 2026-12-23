@@ -9,5 +9,6 @@
         @case('forward') <path d="M20 4v5h-5" /><path d="M19.5 9A8.5 8.5 0 1 0 20.5 13" /> @break
         @case('down') <path d="m5 9 7 7 7-7" /> @break
         @case('playing') <path d="M5 10v4M10 6v12M15 9v6M20 7v10" /> @break
+        @case('passkey') <circle cx="9" cy="8" r="4" /><path d="M2.5 20a6.5 6.5 0 0 1 10-5.5" /><circle cx="18" cy="12.5" r="2.5" /><path d="M18 15v6l2-1.5" /> @break
     @endswitch
 </svg>

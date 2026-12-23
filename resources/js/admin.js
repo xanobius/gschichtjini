@@ -1,3 +1,5 @@
+import './passkeys';
+
 // Chunked audio upload for the Filament admin. Works around low PHP upload limits on shared hosting.
 const RETRY_DELAYS = [1000, 3000, 8000];
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

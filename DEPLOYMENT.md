@@ -60,6 +60,12 @@ Redirect `www` to the main domain in the hosting panel.
 
 Upload as above, then `php artisan migrate --force && php artisan optimize`. Never overwrite `storage/` or `.env`.
 
+## Passkeys
+
+Passkeys need HTTPS and belong to `PLATFORM_DOMAIN`. **Settle on the final domain before inviting users:** after a
+domain change all passkeys stop working (passwords do not). `APP_URL` must be exactly the address users see, without `www`.
+If you ever replace `APP_KEY`, first set `PASSKEYS_USER_HANDLE_SECRET` to the old key.
+
 ## Backups
 
 Back up **both** the database and `storage/app/private` (audio, covers, images), ideally to another place than the host.

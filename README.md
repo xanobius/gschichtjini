@@ -31,6 +31,7 @@ Tests: `php artisan test`. Code style: `vendor/bin/pint`.
 | Audio streaming with ranges | `app/Services/AudioResponse.php` |
 | Chunked uploads | `app/Services/ChunkedUpload.php`, `resources/js/admin.js` |
 | Player | `resources/js/player.js` |
+| Passkeys (package `laravel/passkeys`) | `config/passkeys.php`, `resources/js/passkeys.js`, `resources/views/account.blade.php` |
 | Calendar themes | `app/Enums/CalendarTheme.php`, `resources/views/calendar/themes`, `resources/css/calendar.css` |
 | Domain, timezone, reserved subdomains | `config/platform.php` |
 

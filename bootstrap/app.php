@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->domain(config('platform.domain'))
                 ->group(base_path('routes/web.php'));
 
+            Route::domain(config('platform.domain'))
+                ->group(base_path('vendor/laravel/passkeys/routes/routes.php'));
+
             // Public calendars: deliberately without the "web" group, so no session, no cookies
             // and no database writes, however many people open their door in the morning.
             Route::middleware(NoIndex::class)

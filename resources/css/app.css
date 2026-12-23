@@ -5,6 +5,7 @@
 @source '../views/library';
 @source '../views/auth';
 @source '../views/components';
+@source '../views/account.blade.php';
 
 @theme {
     --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
@@ -28,6 +29,7 @@
 
 @layer components {
     .btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-night px-6 font-semibold text-white transition-colors hover:bg-night-soft; }
+    .btn-outline { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 font-semibold ring-1 ring-night/30 transition-colors ring-inset hover:bg-night/5 disabled:opacity-60; }
     .field { @apply block min-h-12 w-full rounded-xl border border-night/25 bg-white px-4 text-base; }
     .link { @apply underline decoration-night/30 underline-offset-4 hover:decoration-night; }
     .icon-btn { @apply grid size-12 shrink-0 place-items-center rounded-full transition-colors; }
