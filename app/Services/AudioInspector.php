@@ -8,13 +8,13 @@ use Illuminate\Support\Facades\Storage;
 /** Reads audio metadata in pure PHP (no ffmpeg on shared hosting). */
 class AudioInspector
 {
-    public const EXTENSIONS = ['mp3', 'm4a', 'm4b', 'aac'];
+    public const EXTENSIONS = ['mp3', 'm4a', 'm4b', 'aac', 'ogg', 'oga'];
 
-    public const PATH_PATTERN = '#^audio/[A-Za-z0-9]{40}\.(mp3|m4a|m4b|aac)$#';
+    public const PATH_PATTERN = '#^audio/[A-Za-z0-9]{40}\.(mp3|m4a|m4b|aac|ogg|oga)$#';
 
-    private const MIMES = ['mp3' => 'audio/mpeg', 'mp4' => 'audio/mp4', 'aac' => 'audio/aac'];
+    private const MIMES = ['mp3' => 'audio/mpeg', 'mp4' => 'audio/mp4', 'aac' => 'audio/aac', 'ogg' => 'audio/ogg'];
 
-    private const FORMATS = ['mp3' => ['mp3'], 'm4a' => ['mp4'], 'm4b' => ['mp4'], 'aac' => ['aac']];
+    private const FORMATS = ['mp3' => ['mp3'], 'm4a' => ['mp4'], 'm4b' => ['mp4'], 'aac' => ['aac'], 'ogg' => ['ogg'], 'oga' => ['ogg']];
 
     /** @return array{mime: string, size: int, duration: ?int}|null null when this is not supported audio */
     public function inspect(string $absolutePath, string $extension): ?array
@@ -23,6 +23,11 @@ class AudioInspector
         $format = $info['fileformat'] ?? null;
 
         if (! in_array($format, self::FORMATS[strtolower($extension)] ?? [], true) || empty($info['audio']['dataformat'])) {
+            return null;
+        }
+
+        // Ogg is only a container. Opus, Speex or FLAC inside it have different browser support.
+        if ($format === 'ogg' && $info['audio']['dataformat'] !== 'vorbis') {
             return null;
         }
 
