@@ -1,0 +1,78 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_env:
+        description: 'Environment to deploy to'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+
+run-name: Deploy ${{ github.ref_name }} to ${{ inputs.target_env }}
+
+permissions:
+  contents: read
+
+# Never two deployments to the same environment at once, and never cancel a running one.
+concurrency:
+  group: deploy-${{ inputs.target_env }}
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  deploy:
+    name: Deploy
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: ${{ inputs.target_env }}
+      url: ${{ vars.APP_URL }}
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - name: Install composer dependencies
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.x'
+          cache: npm
+
+      - name: Build assets
+        run: npm ci --ignore-scripts && npm run build
+
+      - name: Get Deployer version from composer.lock
+        id: deployer-version
+        run: echo "version=$(jq -r '.["packages-dev"][] | select(.name == "deployer/deployer") | .version' composer.lock | sed 's/^v//')" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy
+        uses: deployphp/action@v1
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+        with:
+          deployer-version: ${{ steps.deployer-version.outputs.version }}
+          private-key: ${{ secrets.SECRET_KEY }}
+          known-hosts: ${{ vars.KNOWN_HOSTS }}
+          dep: deploy ${{ inputs.target_env }} -v
+
+      - name: Check that the site answers
+        if: vars.APP_URL != ''
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: curl --fail --silent --show-error --output /dev/null --retry 5 --retry-delay 5 --retry-all-errors "$APP_URL/login"

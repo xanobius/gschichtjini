@@ -33,6 +33,7 @@ Tests: `php artisan test`. Code style: `vendor/bin/pint`.
 | Player | `resources/js/player.js` |
 | Passkeys (package `laravel/passkeys`) | `config/passkeys.php`, `resources/js/passkeys.js`, `resources/views/account.blade.php` |
 | Calendar themes | `app/Enums/CalendarTheme.php`, `resources/views/calendar/themes`, `resources/css/calendar.css` |
+| Deployment (guide: `DEPLOYMENT.md`) | `deploy.php`, `.github/workflows/deploy.yml`, `.env.production.example` |
 | Domain, timezone, reserved subdomains | `config/platform.php` |
 
 **New theme:** add a case with defaults to `CalendarTheme`, a label in `lang/*/admin.php`, a view in

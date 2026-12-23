@@ -1,0 +1,97 @@
+<?php
+
+namespace Deployer;
+
+use RuntimeException;
+
+require 'recipe/laravel.php';
+require 'contrib/rsync.php';
+
+// Everything is built before (see .github/workflows/deploy.yml). The server only receives files,
+// so it needs neither Composer, Node nor access to the repository.
+
+set('application', 'Audio platform');
+set('keep_releases', 5);
+set('release_name', fn () => date('Ymd-His'));
+
+// "storage" (all audio!) and ".env" are shared between releases by the Laravel recipe.
+
+set('rsync_src', __DIR__);
+set('rsync_dest', '{{release_path}}');
+set('rsync', [
+    // A leading slash means the project root, so folders of the same name inside vendor/ are kept.
+    'exclude' => [
+        '.git', '.DS_Store', '.idea', '/.github', '/node_modules', '/tests', '/deploy.php', '/phpunit.xml',
+        '/.env', '/.env.*', '/auth.json', '/public/hot', '/public/storage', '/database/*.sqlite*',
+        // Only the empty folder structure. Local audio or logs must never reach the server.
+        '/storage/app/private/*', '/storage/app/public/*', '/storage/logs/*', '/storage/framework/*/*',
+        '/bootstrap/cache/config.php', '/bootstrap/cache/routes*.php', '/bootstrap/cache/events.php',
+    ],
+    'exclude-file' => false,
+    'include' => [],
+    'include-file' => false,
+    'filter' => [],
+    'filter-file' => false,
+    'filter-perdir' => false,
+    'flags' => 'rz',
+    'options' => ['delete'],
+    'timeout' => 900,
+]);
+
+// Hosts. The values come from the GitHub environment of the same name.
+
+foreach (['production', 'staging'] as $name) {
+    host($name)
+        ->setHostname(getenv('DEPLOY_HOST') ?: 'gate.trendhosting.cloud')
+        ->setPort((int) (getenv('DEPLOY_PORT') ?: 3022))
+        ->setRemoteUser(getenv('DEPLOY_USER') ?: 'DEPLOY_USER-is-not-set')
+        ->setDeployPath(getenv('DEPLOY_PATH') ?: '/var/www/webroot/deployments');
+}
+
+// Tasks
+
+desc('Checks the local build before anything is uploaded');
+task('build:check', function () {
+    foreach (['vendor/autoload.php', 'public/build/manifest.json'] as $file) {
+        if (! file_exists(__DIR__.'/'.$file)) {
+            throw new RuntimeException("{$file} is missing. Run composer install and npm run build first.");
+        }
+    }
+})->once();
+
+// Not a GracefulShutdownException: that would skip deploy:failed and leave the deployment locked.
+
+desc('Checks the PHP version and .env on the server');
+task('deploy:check', function () {
+    if (! test('{{bin/php}} -r "exit(PHP_VERSION_ID >= 80300 ? 0 : 1);"')) {
+        throw new RuntimeException('The command line PHP on the server is older than 8.3.');
+    }
+
+    if (! test('grep -q "^APP_KEY=base64:" {{deploy_path}}/shared/.env')) {
+        throw new RuntimeException(
+            parse('Fill in {{deploy_path}}/shared/.env on the server first (template: .env.production.example), then deploy again.'),
+        );
+    }
+});
+
+desc('Deploys the application');
+task('deploy', [
+    'build:check',
+    'deploy:info',
+    'deploy:setup',
+    'deploy:lock',
+    'deploy:release',
+    'rsync',
+    'deploy:shared',
+    'deploy:writable',
+    'deploy:check',
+    'artisan:optimize',
+    // Last step before the switch: if it fails, visitors stay on the old release.
+    'artisan:migrate',
+    'deploy:symlink',
+    'deploy:unlock',
+    'deploy:cleanup',
+    'deploy:success',
+]);
+
+after('deploy:failed', 'deploy:unlock');
