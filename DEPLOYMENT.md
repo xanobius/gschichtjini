@@ -13,6 +13,8 @@ switch to it only after everything, including the database migration, has worked
 ```
 
 **The server needs:** PHP 8.5 (web and command line) with `gd`, `intl`, `zip` and `pdo_mysql`, MySQL, cron, SMTP, SSH and rsync.
+PHP must run as the SSH user, as is usual on shared hosting. Otherwise it can't write to `storage`; then change
+`writable_mode` in `deploy.php`.
 
 ## One-time setup
 

@@ -16,6 +16,9 @@ set('release_name', fn () => date('Ymd-His'));
 
 // "storage" (all audio!) and ".env" are shared between releases by the Laravel recipe.
 
+// On shared hosting, PHP runs as the SSH user, who owns all files and can write to them already.
+set('writable_mode', 'skip');
+
 set('rsync_src', __DIR__);
 set('rsync_dest', '{{release_path}}');
 set('rsync', [
@@ -46,7 +49,7 @@ host('production')
     ->setHostname($setting('DEPLOY_HOST'))
     ->setPort((int) (getenv('DEPLOY_PORT') ?: 22))
     ->setRemoteUser($setting('DEPLOY_USER'))
-    ->setDeployPath($setting('DEPLOY_PATH'));
+    ->setDeployPath(rtrim($setting('DEPLOY_PATH'), '/'));
 
 // Tasks
 
