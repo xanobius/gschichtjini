@@ -40,11 +40,13 @@ set('rsync', [
 
 // The only target, so "dep deploy" needs no host name. The values come from the GitHub environment "production".
 
+$setting = fn (string $name): string => getenv($name) ?: throw new RuntimeException("{$name} is not set, see DEPLOYMENT.md.");
+
 host('production')
-    ->setHostname(getenv('DEPLOY_HOST') ?: 'gate.trendhosting.cloud')
-    ->setPort((int) (getenv('DEPLOY_PORT') ?: 3022))
-    ->setRemoteUser(getenv('DEPLOY_USER') ?: 'DEPLOY_USER-is-not-set')
-    ->setDeployPath(getenv('DEPLOY_PATH') ?: '/var/www/webroot/deployments');
+    ->setHostname($setting('DEPLOY_HOST'))
+    ->setPort((int) (getenv('DEPLOY_PORT') ?: 22))
+    ->setRemoteUser($setting('DEPLOY_USER'))
+    ->setDeployPath($setting('DEPLOY_PATH'));
 
 // Tasks
 
@@ -61,8 +63,8 @@ task('build:check', function () {
 
 desc('Checks the PHP version and .env on the server');
 task('deploy:check', function () {
-    if (! test('{{bin/php}} -r "exit(PHP_VERSION_ID >= 80300 ? 0 : 1);"')) {
-        throw new RuntimeException('The command line PHP on the server is older than 8.3.');
+    if (! test('{{bin/php}} -r "exit(PHP_VERSION_ID >= 80500 ? 0 : 1);"')) {
+        throw new RuntimeException('The command line PHP on the server is older than 8.5.');
     }
 
     if (! test('grep -q "^APP_KEY=base64:" {{deploy_path}}/shared/.env')) {

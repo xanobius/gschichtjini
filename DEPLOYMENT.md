@@ -5,14 +5,14 @@ rsync. The server needs no Composer, Node or access to the repository. Each depl
 switch to it only after everything, including the database migration, has worked.
 
 ```
-/var/www/webroot/deployments/
+<deploy path>/
   current -> releases/20270101-120000   the live version
   releases/                             the last 5 versions
   shared/.env                           settings, never overwritten
   shared/storage/                       audio, images, logs, never overwritten
 ```
 
-**The server needs:** PHP 8.3+ (web and command line) with `gd`, `intl`, `zip` and `pdo_mysql`, MySQL, cron, SMTP, SSH and rsync.
+**The server needs:** PHP 8.5 (web and command line) with `gd`, `intl`, `zip` and `pdo_mysql`, MySQL, cron, SMTP, SSH and rsync.
 
 ## One-time setup
 
@@ -23,12 +23,12 @@ Create the environment `production` under *Settings > Environments* with:
 | Kind | Name | Value |
 |---|---|---|
 | Secret | `SECRET_KEY` | Private SSH key. Use a new key pair just for deployments and add its public key on the server. |
-| Variable | `DEPLOY_USER` | SSH user, e.g. `12345-678` |
+| Variable | `DEPLOY_HOST` | SSH host name of the server |
+| Variable | `DEPLOY_USER` | SSH user |
+| Variable | `DEPLOY_PATH` | Absolute folder on the server for the deployments, e.g. `/home/user/deployments` |
 | Variable | `APP_URL` | `https://example.com`, checked after each deployment |
-| Variable | `DEPLOY_HOST` | optional, default `gate.trendhosting.cloud` |
-| Variable | `DEPLOY_PORT` | optional, default `3022` |
-| Variable | `DEPLOY_PATH` | optional, default `/var/www/webroot/deployments` |
-| Variable | `KNOWN_HOSTS` | recommended: output of `ssh-keyscan -p 3022 gate.trendhosting.cloud`, so the server's identity is verified |
+| Variable | `DEPLOY_PORT` | SSH port, only needed if it is not 22 |
+| Variable | `KNOWN_HOSTS` | recommended: output of `ssh-keyscan -p <port> <host>`, so the server's identity is verified |
 
 Optional: limit the environment to the branch `main` under *Deployment branches*, so nothing else can go live by accident.
 
@@ -58,13 +58,16 @@ Changes to `.env` take effect after `php artisan optimize` in `current`, or with
 
 *Actions > Deploy > Run workflow*, on the branch `main`. The tests run first, on MySQL.
 
-From your own computer, only for emergencies: `composer install --no-dev && npm run build`, then
-`DEPLOY_USER=... dep deploy` with a globally installed Deployer. Run `composer install` afterwards.
+From your own computer, the commands below need `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH` and, if it is not 22,
+`DEPLOY_PORT` as environment variables (e.g. `export DEPLOY_HOST=...`).
 
-**Going back:** `DEPLOY_USER=... vendor/bin/dep rollback` returns to the previous version within seconds.
+**Deploying without GitHub,** only for emergencies: `composer install --no-dev && npm run build`, then
+`dep deploy` with a globally installed Deployer. Run `composer install` afterwards.
+
+**Going back:** `vendor/bin/dep rollback` returns to the previous version within seconds.
 It does not undo database migrations.
 
-**"Deploy locked":** a deployment was interrupted. `DEPLOY_USER=... vendor/bin/dep deploy:unlock`.
+**"Deploy locked":** a deployment was interrupted. `vendor/bin/dep deploy:unlock`.
 
 ## Adding a calendar
 

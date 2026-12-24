@@ -11,12 +11,9 @@ permissions:
 
 jobs:
   tests:
-    name: PHP ${{ matrix.php }}
+    name: PHP 8.5
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      matrix:
-        php: ['8.3', '8.5']
 
     # Production runs on MySQL. These variables take precedence over the SQLite defaults in phpunit.xml.
     services:
@@ -39,7 +36,7 @@ jobs:
 
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: ${{ matrix.php }}
+          php-version: '8.5'
           coverage: none
 
       - name: Install dependencies
