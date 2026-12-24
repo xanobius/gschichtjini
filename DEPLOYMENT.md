@@ -30,11 +30,14 @@ Create the environment `production` under *Settings > Environments* with:
 | Variable | `DEPLOY_PATH` | Absolute folder on the server for the deployments, e.g. `/home/user/deployments` |
 | Variable | `APP_URL` | `https://example.com`, checked after each deployment |
 | Variable | `DEPLOY_PORT` | SSH port, only needed if it is not 22 |
+| Variable | `DEPLOY_PHP` | Full path of PHP 8.5 on the server, only needed if `php -v` over SSH shows an older version |
 | Variable | `KNOWN_HOSTS` | recommended: output of `ssh-keyscan -p <port> <host>`, so the server's identity is verified |
 
 Optional: limit the environment to the branch `main` under *Deployment branches*, so nothing else can go live by accident.
 
 ### 2. Server
+
+If you set `DEPLOY_PHP`, also use that path instead of `php` in every command below, including the cron job.
 
 1. Point the main domain to `<deploy path>/current/public`. **Never** to a folder above it, that would expose `.env` and all audio.
 2. Start the deployment once (see below). It prepares the folders and then stops, asking for the `.env` file.
@@ -61,7 +64,7 @@ Changes to `.env` take effect after `php artisan optimize` in `current`, or with
 *Actions > Deploy > Run workflow*, on the branch `main`. The tests run first, on MySQL.
 
 From your own computer, the commands below need `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH` and, if it is not 22,
-`DEPLOY_PORT` as environment variables (e.g. `export DEPLOY_HOST=...`).
+`DEPLOY_PORT` as environment variables, plus `DEPLOY_PHP` if you use it (e.g. `export DEPLOY_HOST=...`).
 
 **Deploying without GitHub,** only for emergencies: `composer install --no-dev && npm run build`, then
 `dep deploy` with a globally installed Deployer. Run `composer install` afterwards.

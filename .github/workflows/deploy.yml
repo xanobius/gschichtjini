@@ -56,6 +56,7 @@ jobs:
           DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
           DEPLOY_USER: ${{ vars.DEPLOY_USER }}
           DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+          DEPLOY_PHP: ${{ vars.DEPLOY_PHP }}
         with:
           deployer-version: ${{ steps.deployer-version.outputs.version }}
           private-key: ${{ secrets.SECRET_KEY }}

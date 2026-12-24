@@ -51,6 +51,11 @@ host('production')
     ->setRemoteUser($setting('DEPLOY_USER'))
     ->setDeployPath(rtrim($setting('DEPLOY_PATH'), '/'));
 
+// Shared hosts often have several PHP versions, and plain "php" is an old one.
+if ($php = getenv('DEPLOY_PHP')) {
+    set('bin/php', $php);
+}
+
 // Tasks
 
 desc('Checks the local build before anything is uploaded');
@@ -67,7 +72,9 @@ task('build:check', function () {
 desc('Checks the PHP version and .env on the server');
 task('deploy:check', function () {
     if (! test('{{bin/php}} -r "exit(PHP_VERSION_ID >= 80500 ? 0 : 1);"')) {
-        throw new RuntimeException('The command line PHP on the server is older than 8.5.');
+        throw new RuntimeException(parse(
+            '{{bin/php}} on the server is missing or older than 8.5. Set DEPLOY_PHP to the full path of PHP 8.5, see DEPLOYMENT.md.',
+        ));
     }
 
     if (! test('grep -q "^APP_KEY=base64:" {{deploy_path}}/shared/.env')) {
