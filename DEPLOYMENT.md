@@ -18,7 +18,7 @@ switch to it only after everything, including the database migration, has worked
 
 ### 1. GitHub
 
-Create the environments `staging` and/or `production` under *Settings > Environments*. Each one needs:
+Create the environment `production` under *Settings > Environments* with:
 
 | Kind | Name | Value |
 |---|---|---|
@@ -30,7 +30,7 @@ Create the environments `staging` and/or `production` under *Settings > Environm
 | Variable | `DEPLOY_PATH` | optional, default `/var/www/webroot/deployments` |
 | Variable | `KNOWN_HOSTS` | recommended: output of `ssh-keyscan -p 3022 gate.trendhosting.cloud`, so the server's identity is verified |
 
-For `production`, consider adding yourself under *Required reviewers*: each deployment then waits for your click.
+Optional: limit the environment to the branch `main` under *Deployment branches*, so nothing else can go live by accident.
 
 ### 2. Server
 
@@ -56,15 +56,15 @@ Changes to `.env` take effect after `php artisan optimize` in `current`, or with
 
 ## Deploying
 
-*Actions > Deploy > Run workflow*, then choose the branch and the environment. The tests run first, on MySQL.
+*Actions > Deploy > Run workflow*, on the branch `main`. The tests run first, on MySQL.
 
 From your own computer, only for emergencies: `composer install --no-dev && npm run build`, then
-`DEPLOY_USER=... dep deploy production` with a globally installed Deployer. Run `composer install` afterwards.
+`DEPLOY_USER=... dep deploy` with a globally installed Deployer. Run `composer install` afterwards.
 
-**Going back:** `DEPLOY_USER=... vendor/bin/dep rollback production` returns to the previous version within seconds.
+**Going back:** `DEPLOY_USER=... vendor/bin/dep rollback` returns to the previous version within seconds.
 It does not undo database migrations.
 
-**"Deploy locked":** a deployment was interrupted. `DEPLOY_USER=... vendor/bin/dep deploy:unlock production`.
+**"Deploy locked":** a deployment was interrupted. `DEPLOY_USER=... vendor/bin/dep deploy:unlock`.
 
 ## Adding a calendar
 

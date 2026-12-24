@@ -2,24 +2,15 @@ name: Deploy
 
 on:
   workflow_dispatch:
-    inputs:
-      target_env:
-        description: 'Environment to deploy to'
-        required: true
-        default: 'staging'
-        type: choice
-        options:
-          - staging
-          - production
 
-run-name: Deploy ${{ github.ref_name }} to ${{ inputs.target_env }}
+run-name: Deploy ${{ github.ref_name }}
 
 permissions:
   contents: read
 
-# Never two deployments to the same environment at once, and never cancel a running one.
+# Never two deployments at once, and never cancel a running one.
 concurrency:
-  group: deploy-${{ inputs.target_env }}
+  group: deploy
   cancel-in-progress: false
 
 jobs:
@@ -32,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
-      name: ${{ inputs.target_env }}
+      name: production
       url: ${{ vars.APP_URL }}
 
     steps:
@@ -69,7 +60,7 @@ jobs:
           deployer-version: ${{ steps.deployer-version.outputs.version }}
           private-key: ${{ secrets.SECRET_KEY }}
           known-hosts: ${{ vars.KNOWN_HOSTS }}
-          dep: deploy ${{ inputs.target_env }} -v
+          dep: deploy -v
 
       - name: Check that the site answers
         if: vars.APP_URL != ''

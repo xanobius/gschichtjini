@@ -38,15 +38,13 @@ set('rsync', [
     'timeout' => 900,
 ]);
 
-// Hosts. The values come from the GitHub environment of the same name.
+// The only target, so "dep deploy" needs no host name. The values come from the GitHub environment "production".
 
-foreach (['production', 'staging'] as $name) {
-    host($name)
-        ->setHostname(getenv('DEPLOY_HOST') ?: 'gate.trendhosting.cloud')
-        ->setPort((int) (getenv('DEPLOY_PORT') ?: 3022))
-        ->setRemoteUser(getenv('DEPLOY_USER') ?: 'DEPLOY_USER-is-not-set')
-        ->setDeployPath(getenv('DEPLOY_PATH') ?: '/var/www/webroot/deployments');
-}
+host('production')
+    ->setHostname(getenv('DEPLOY_HOST') ?: 'gate.trendhosting.cloud')
+    ->setPort((int) (getenv('DEPLOY_PORT') ?: 3022))
+    ->setRemoteUser(getenv('DEPLOY_USER') ?: 'DEPLOY_USER-is-not-set')
+    ->setDeployPath(getenv('DEPLOY_PATH') ?: '/var/www/webroot/deployments');
 
 // Tasks
 
